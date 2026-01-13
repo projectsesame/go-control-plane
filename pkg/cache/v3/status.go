@@ -232,6 +232,12 @@ func (info *statusInfo) setDeltaResponseWatch(id int64, drw DeltaResponseWatch) 
 	info.deltaWatches[id] = drw
 }
 
+func (info *statusInfo) UpdateNode(node *core.Node) {
+	info.mu.Lock()
+	defer info.mu.Unlock()
+	info.node = node
+}
+
 // orderResponseWatches will track a list of watch keys and order them if
 // true is passed.
 func (info *statusInfo) orderResponseWatches() {

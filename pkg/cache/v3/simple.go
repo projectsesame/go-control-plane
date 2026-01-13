@@ -87,6 +87,9 @@ type SnapshotCache interface {
 	// GetStatusInfo retrieves status information for a node ID.
 	GetStatusInfo(string) StatusInfo
 
+	// UpdateNode replace node for a node ID
+	UpdateNode(nodeId string, request *Request) bool
+
 	// GetStatusKeys retrieves node IDs for all statuses.
 	GetStatusKeys() []string
 }
@@ -671,6 +674,18 @@ func (cache *snapshotCache) GetStatusInfo(node string) StatusInfo {
 	}
 
 	return info
+}
+
+func (cache *snapshotCache) UpdateNode(nodeId string, request *Request) bool {
+	cache.mu.RLock()
+	defer cache.mu.RUnlock()
+	info, exists := cache.status[nodeId]
+	if !exists {
+		cache.log.Warnf("node does not exist")
+		return false
+	}
+	info.UpdateNode(request.Node)
+	return true
 }
 
 // GetStatusKeys retrieves all node IDs in the status map.
